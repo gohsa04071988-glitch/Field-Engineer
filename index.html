@@ -2,9 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ВЫЕЗДНОЙ ИНЖЕНЕР v5.0.5</title>
-<link rel="stylesheet" href="style.css?v=15">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f5ecd9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ВЫЕЗДНОЙ ИНЖЕНЕР v5.0.6</title>
+<link rel="stylesheet" href="style.css?v=16">
 <style>
 /* страховка оформления в палитре игры — не заменяет style.css, а дополняет */
 .bigBtn{padding:14px 40px;border:none;border-radius:12px;background:#e2691d;color:#fff;font-weight:800;letter-spacing:2px;font-size:17px;cursor:pointer;font-family:inherit;box-shadow:0 6px 0 #a84f12}
@@ -36,11 +40,13 @@ body.night .bigBtn{background:#e8963c;box-shadow:0 6px 0 #8a5416}
   <div class="hdr">
     <div class="hlogo" id="logo-hdr"></div>
     <div class="htitle"><b>ВЫЕЗДНОЙ ИНЖЕНЕР</b><span>смены 1–105 • пять заводов • ночные чертежи</span></div>
-    <span class="vmark">v5.0.5 · extras 6.8</span>
+    <span class="vmark">v5.0.6 · extras 6.9</span>
     <button class="helpbtn" id="helpbtn" title="Инструкция игры"><span class="q">?</span>ИНСТРУКЦИЯ ИГРЫ</button>
     <span class="nightchip" id="nightchip">&#9790; НОЧНАЯ СМЕНА</span>
     <button class="navbtn home" id="homebtn" title="На лицевую">⌂</button>
     <button class="navbtn menu" id="menubtn" title="Меню заводов">☰</button>
+    <button class="navbtn fs" id="fsbtn" title="На весь экран">⛶</button>
+    <button class="feMusBtn" id="musbtn" title="Музыка вкл/выкл">♪</button>
     <div class="tabs" id="tabs"></div>
   </div>
 
@@ -59,7 +65,7 @@ body.night .bigBtn{background:#e8963c;box-shadow:0 6px 0 #8a5416}
       </div>
       <div id="medal" class="medal"></div>
       <div id="mLabel" class="mLabel">ДЕЛО МАСТЕРА</div>
-      <div class="credit">Придумал Егор · собрал GLM · сборка 5.0.5</div>
+      <div class="credit">Придумал Егор · собрал GLM · сборка 5.0.6</div>
     </div>
 
     <!-- ИНТРО -->
@@ -131,14 +137,14 @@ body.night .bigBtn{background:#e8963c;box-shadow:0 6px 0 #8a5416}
 })();
 </script>
 <script>
-/* Сборка 5.0.5: ожидаемые версии файлов — их сверяет страж в fe_fix.js */
-window.VI_EXPECT={css:15,scenes:12,engine:14,factories:12,app:14,extras:'6.8',fix:4};
+/* Сборка 5.0.6: ожидаемые версии файлов — их сверяет страж в fe_fix.js */
+window.VI_EXPECT={css:16,scenes:12,engine:14,factories:12,app:14,extras:'6.9',fix:5};
 </script>
 <script src="scenes.js?v=12"></script>
 <script src="engine.js?v=14"></script>
 <script src="factories.js?v=12"></script>
 <script src="app.js?v=14"></script>
-<script src="fe_extras.js?v=14"></script>
-<script src="fe_fix.js?v=4"></script>
+<script src="fe_extras.js?v=15"></script>
+<script src="fe_fix.js?v=5"></script>
 </body>
 </html>

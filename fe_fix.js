@@ -1,17 +1,17 @@
-/* fe_fix v4 — привязка кнопок навигации + СТРАЖ ВЕРСИИ.
-   1) Страж: сверяет версии всех файлов со сборкой 5.0.5.
+/* fe_fix v5 — привязка кнопок навигации + СТРАЖ ВЕРСИИ.
+   1) Страж: сверяет версии всех файлов со сборкой 5.0.6.
       Если в папку подмешались старые файлы — красная плашка
       с объяснением, вместо молча мёртвых кнопок.
    2) Красная плашка ошибок: если JS упал — текст ошибки на экране.
    3) Прямая привязка кнопок поверх каркаса (как в v1/v2):
       даже если app.js не поймал клик — кнопки всё равно сработают.
    Двойная привязка безопасна: переходы идемпотентны. */
-window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.fix=4;/*страж версии*/
+window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.fix=5;/*страж версии*/
 (function(){
 'use strict';
 
 /* ---------- СТРАЖ ВЕРСИИ ---------- */
-var VI_EXPECT={css:15,scenes:12,engine:14,factories:12,app:14,extras:'6.8',fix:4};
+var VI_EXPECT={css:16,scenes:12,engine:14,factories:12,app:14,extras:'6.9',fix:5};
 try{
   var H=window.VI_HAVE||{},bad=[];
   var ln=document.querySelector('link[href*="style.css"]');
@@ -30,7 +30,7 @@ try{
     gb.innerHTML='<b style="font-size:15px">ФАЙЛЫ ПЕРЕМЕШАНЫ СО СТАРОЙ ВЕРСИЕЙ</b><br>'+
       bad.join('<br>')+
       '<br><br><b>Как починить:</b> закрой игру. Удали ВСЕ папки vi-5.0.x полностью. '+
-      'Сделай новую пустую папку и распакуй vi-5.0.5 только в неё '+
+      'Сделай новую пустую папку и распакуй vi-5.0.6 только в неё '+
       '(или просто запусти ОБНОВИТЬ.bat — он всё удалит и запустит сам).';
     (document.body||document.documentElement).appendChild(gb);
     if(window.console)console.error('СТРАЖ: подмешаны старые файлы →',bad.join('; '));
@@ -94,5 +94,5 @@ if(ci)ci.addEventListener('keydown',function(ev){
  if(ev.key==='Enter'){try{window.tryCode()}catch(e){}}
 });
 
-if(window.console)console.info('fe_fix v4 загружен · страж версии 5.0.5 активен');
+if(window.console)console.info('fe_fix v5 загружен · страж версии 5.0.6 активен');
 })();
