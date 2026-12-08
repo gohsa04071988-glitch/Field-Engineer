@@ -1,7 +1,8 @@
-/* ВЫЕЗДНОЙ ИНЖЕНЕР — fe_extras v6.8 · надстройка над каркасом 5.0.5
+/* ВЫЕЗДНОЙ ИНЖЕНЕР — fe_extras v6.9 · надстройка над каркасом 5.0.6
    Что делает:
    1) Кнопки в шапке: «? ИНСТРУКЦИЯ ИГРЫ» (лицевая), СУМКА (в цеху,
-      в меню заводов и на карте смен) и «✕ СМЕНА ЗАКОНЧЕНА» (только ночью).
+      в меню заводов и на карте смен), «✕ СМЕНА ЗАКОНЧЕНА» (только ночью),
+      ♪ МУЗЫКА (везде) и ⛶ НА ВЕСЬ ЭКРАН (везде).
    2) ИНСТРУКЦИЯ ИГРЫ: как играть, прогресс день/ночь, правила и награды,
       сброс и что он даёт, особенности игры.
    3) СБРОС ПРОГРЕССА (кнопка в меню): защита «Сколько будет 2 × 6?» — ввод 12.
@@ -12,8 +13,12 @@
       на 21-й. Хранение — fe_awards_v1. Только дневные смены.
    5) Сюжетные реплики мастера — только ночью и только на сменах 1/7/14/21.
    6) Ночь не сохраняется и не пишется в адрес: перезагрузка = утро.
-   7) Ошибки не глушатся: плашка на экране + строка в консоли. */
-window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.extras='6.8';/*страж версии*/
+   7) Ошибки не глушатся: плашка на экране + строка в консоли.
+   8) ТЕЛЕФОН: на телефоне игра просится в полный экран и в горизонталь;
+      если телефон стоит вертикально — вежливая заставка «Поверни телефон».
+   9) МУЗЫКА: своя мелодия на лицевой, у каждого завода своя, ночью — своя.
+      Играется прямо из кода (WebAudio), без файлов и интернета; кнопка ♪ — вкл/выкл. */
+window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.extras='6.9';/*страж версии*/
 (function(){
 'use strict';
 
@@ -25,7 +30,7 @@ var TOOLS={
  f4:{name:'Тепловизор',parts:['Матрица','Объектив','Рукоятка']},
  f5:{name:'Мастер-ключ цеха',parts:['Заготовка','Нарез','Накладка']}
 };
-var MARK='v6.8-ok';
+var MARK='v6.9-ok';
 if(window.FE_EXTRAS===MARK){if(window.console)console.warn('fe_extras подключен дважды — проверьте index.html');return}
 window.FE_EXTRAS=MARK;
 
@@ -98,6 +103,20 @@ var css=document.createElement('style');css.textContent=
 '.feNightExit{display:none;align-items:center;height:38px;padding:0 14px;border-radius:10px;border:2px solid #c0392b;background:#fff3ef;color:#c0392b;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:1px}'+
 'body.night .feNightExit{display:inline-flex}'+
 'body.night .feNightExit:hover{background:#c0392b;color:#fff}'+
+/* МУЗЫКА: кнопка ♪ видна на всех экранах, вкл/выкл, выбор сохраняется */
+'.feMusBtn{width:38px;height:38px;flex:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:18px;color:#fff;border:2px solid transparent;background:#8a63c9;box-shadow:0 3px 0 #6a4a9e}'+
+'.feMusBtn:active{transform:translateY(2px);box-shadow:none}'+
+'.feMusBtn.off{opacity:.55;box-shadow:none}'+
+'body.night .feMusBtn{background:#6a4fb0;box-shadow:0 3px 0 #52388a}'+
+/* ТЕЛЕФОН: заставка «поверни телефон» — только телефон и только вертикально */
+'.rotateOver{display:none;position:fixed;inset:0;z-index:99990;background:#0b1626;color:#cfe4ff;align-items:center;justify-content:center;text-align:center;padding:20px}'+
+'body.phone.portrait .rotateOver{display:flex}'+
+'.rotateOver .rotCard{max-width:440px}'+
+'.rotateOver .rotPhone{width:74px;height:74px;margin:0 auto}'+
+'.rotateOver .rotPhone svg{width:100%;height:100%;animation:rotSpin 2.2s ease-in-out infinite alternate}'+
+'@keyframes rotSpin{0%,18%{transform:rotate(0deg)}62%,100%{transform:rotate(-90deg)}}'+
+'.rotateOver .rotTitle{font-size:17px;font-weight:800;letter-spacing:2px;color:#ffb43c;margin-top:14px}'+
+'.rotateOver .rotSub{font-size:13px;line-height:1.55;color:#9fb4d4;margin-top:8px}'+
 /* ИНСТРУКЦИЯ ИГРЫ */
 '.feHelp{width:640px;max-width:96%}'+
 '.feHelp .feHsec{margin-top:14px;text-align:left}'+
@@ -147,7 +166,7 @@ function dots(a,fk){
  return '<div class="feParts">'+s+'</div>';
 }
 
-/* ---------- шапка: СУМКА + выход из ночи ---------- */
+/* ---------- шапка: СУМКА + выход из ночи + МУЗЫКА ---------- */
 function addHdrBtns(){
  var h=document.querySelector('.hdr');
  if(!h||h.querySelector('.feBagBtn'))return;
@@ -159,6 +178,12 @@ function addHdrBtns(){
  bg.className='feBagBtn';bg.textContent='СУМКА';
  bg.addEventListener('click',openBag);
  h.appendChild(bg);
+ var mb=document.getElementById('musbtn');
+ if(mb&&!mb.hasAttribute('data-fe-dummy')&&!mb.dataset.feMus){
+  mb.dataset.feMus='1';
+  mb.addEventListener('click',toggleMusic);
+  paintMusBtn();
+ }
 }
 
 function exitNight(){
@@ -218,6 +243,8 @@ function openHelp(){
  li('<b>Ночная смена — отдельная игра</b>: свой прогресс, свой сюжет.')+
  li('<b>Карта смен с поясами и звёздами</b> за каждую смену.')+
  li('<b>Сумка инженера</b> с приборами; крупные цветные кнопки шапки; зум без перетаскивания.')+
+ li('<b>Музыка</b>: своя мелодия на лицевой, у каждого завода своя, ночью — своя. Кнопка ♪ в шапке включает и выключает её; выбор запоминается.')+
+ li('<b>На телефоне</b>: держи телефон горизонтально — игра сама попросит весь экран, а в вертикальном положении напомнит развернуть.')+
  li('<b>Страж версии</b>: новые файлы не перемешаются со старыми.')+
  '</div>'+
  '<button class="feBtn" data-fe="close">ЗАКРЫТЬ</button>','feHelp');
@@ -350,6 +377,7 @@ if(typeof _rf==='function'){
   var wc=document.getElementById('winchip');
   if(wc&&!wc.hasAttribute('data-fe-dummy'))wc.textContent='МАРШРУТ СОБРАН';
   updateStorySafe();
+  try{updateMusic()}catch(e){}
   return r;
  };
 }
@@ -390,6 +418,228 @@ try{
  if(typeof window.applyNight==='function')window.applyNight();
 }catch(e){}
 
+/* ============================================================
+   ТЕЛЕФОН: горизонталь + весь экран (сборка 5.0.6)
+   Телефон определяется по пальцу (pointer:coarse/ontouchstart) и
+   короткой стороне экрана. На планшетах и компьютере — ничего
+   не навязывается, всё работает как раньше.
+   ============================================================ */
+var rot=null;
+function calcPhone(){
+ var coarse=false;
+ try{coarse=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window)}catch(e){coarse=('ontouchstart' in window)}
+ var w=window.innerWidth||9e9,h=window.innerHeight||9e9;
+ return coarse&&Math.min(w,h)<520;
+}
+function refreshOrient(){
+ if(!rot)return;
+ var ph=calcPhone();
+ document.body.classList.toggle('phone',ph);
+ document.body.classList.toggle('portrait',window.innerHeight>window.innerWidth);
+}
+function buildRotate(){
+ rot=document.createElement('div');
+ rot.className='rotateOver';rot.id='rotateOver';
+ rot.innerHTML='<div class="rotCard">'+
+ '<div class="rotPhone"><svg viewBox="0 0 74 74" fill="none">'+
+ '<rect x="26" y="8" width="22" height="58" rx="5" stroke="#5aa2e8" stroke-width="3.5"/>'+
+ '<line x1="32" y1="14" x2="42" y2="14" stroke="#5aa2e8" stroke-width="2.5" stroke-linecap="round"/>'+
+ '<circle cx="37" cy="59" r="2.5" fill="#5aa2e8"/>'+
+ '</svg></div>'+
+ '<div class="rotTitle">ПОВЕРНИ ТЕЛЕФОН ГОРИЗОНТАЛЬНО</div>'+
+ '<div class="rotSub">«Выездной инженер» — горизонтальная игра.<br>Разверни телефон набок — и смена откроется на весь экран.</div>'+
+ '</div>';
+ document.body.appendChild(rot);
+}
+/* ---------- весь экран + блокировка горизонтали (где браузер умеет) ---------- */
+var fsTries=0;
+function lockLandscape(){
+ try{
+  if(screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')&&screen.orientation.lock('landscape').catch){
+   screen.orientation.lock('landscape').catch(function(){})
+  }
+ }catch(e){}
+}
+function goFullscreen(){
+ var el=document.documentElement;
+ var rq=el.requestFullscreen||el.webkitRequestFullscreen;
+ if(!rq)return;
+ try{
+  var p=rq.call(el,{navigationUI:'hide'});
+  if(p&&p.then)p.then(function(){lockLandscape()}).catch(function(){});
+ }catch(e){}
+}
+function tryFS(){
+ if(!document.body.classList.contains('phone'))return;
+ var fe=document.fullscreenElement||document.webkitFullscreenElement;
+ if(fe)return;
+ if(fsTries>=5)return;
+ fsTries++;
+ goFullscreen();
+}
+/* ---------- МУЗЫКА: свои мелодии на лицевой, у 5 заводов и в ночи.
+   Играется прямо из кода через WebAudio — ни одного файла и запросов в сеть.
+   Ноты — MIDI-номера: [нота, доли]. У каждой темы ровно 16 долей в такте петли. ---------- */
+var TRACKS={
+ main:{bpm:112,wave:'square',
+  mel:[[72,1],[76,1],[79,2],[77,1],[76,1],[72,2],[74,1],[76,1],[74,2],[72,1],[69,1],[67,2]],
+  bass:[[48,2],[43,1],[45,1],[48,2],[41,1],[43,1],[48,2],[43,1],[45,1],[48,2],[41,1],[43,1]]},
+ f1:{bpm:132,wave:'square',
+  mel:[[65,1],[69,1],[72,1],[74,1],[72,1],[69,1],[65,2],[67,1],[70,1],[74,2],[72,1],[70,1],[67,1],[65,1]],
+  bass:[[41,2],[48,1],[41,1],[41,2],[43,1],[45,1],[41,2],[36,1],[43,1],[41,2],[48,1],[36,1]]},
+ f2:{bpm:100,wave:'square',
+  mel:[[69,1],[72,1],[76,2],[72,1],[69,1],[71,2],[69,1],[67,1],[69,2],[64,2],[67,1],[71,1]],
+  bass:[[45,2],[45,1],[52,1],[45,2],[41,1],[43,1],[45,2],[40,1],[43,1],[45,2],[43,1],[40,1]]},
+ f3:{bpm:140,wave:'square',
+  mel:[[76,1],[76,1],[79,1],[76,1],[74,1],[72,1],[74,2],[71,1],[74,1],[76,1],[79,1],[76,1],[74,1],[71,2]],
+  bass:[[40,1],[40,1],[47,1],[40,1],[40,1],[47,1],[40,2],[45,1],[45,1],[52,1],[43,1],[43,1],[47,1],[40,2]]},
+ f4:{bpm:92,wave:'square',
+  mel:[[67,2],[71,1],[74,1],[72,2],[69,1],[71,1],[67,2],[64,1],[66,1],[67,2],[62,1],[64,1]],
+  bass:[[43,2],[50,1],[43,1],[43,2],[47,1],[45,1],[43,2],[38,1],[43,1],[43,2],[47,1],[38,1]]},
+ f5:{bpm:116,wave:'square',
+  mel:[[74,1],[74,1],[77,2],[74,1],[77,2],[70,1],[74,1],[81,2],[77,1],[76,1],[74,1],[70,1],[69,1]],
+  bass:[[38,2],[38,1],[45,1],[38,2],[36,1],[37,1],[38,2],[50,1],[45,1],[38,2],[43,1],[36,1]]},
+ night:{bpm:74,wave:'triangle',
+  mel:[[62,2],[65,1],[67,1],[69,2],[67,1],[65,1],[62,2],[64,1],[65,1],[67,2],[60,2]],
+  bass:[[38,2],[45,1],[38,1],[36,2],[43,1],[36,1],[38,2],[41,1],[43,1],[36,2],[38,2]]}
+};
+var AC=null,master=null,curTrk='main',musOn=true;
+try{musOn=(localStorage.getItem('vi_music_v1')!=='off')}catch(e){}
+var melI=0,melT=0,basI=0,basT=0;
+function freqOf(m){return 440*Math.pow(2,(m-69)/12)}
+function ensureMusic(){
+ if(!TRACKS)return;
+ if(!AC){
+  var Ctor=window.AudioContext||window.webkitAudioContext;
+  if(!Ctor)return;
+  try{
+   AC=new Ctor();
+   master=AC.createGain();
+   master.gain.value=musOn?0.9:0;
+   master.connect(AC.destination);
+   setInterval(musTick,110);
+   resetSeq();
+  }catch(e){AC=null;return}
+ }
+ if(AC.state==='suspended'){try{AC.resume().catch(function(){})}catch(e){}}
+}
+function resetSeq(){
+ if(!AC)return;
+ var t=AC.currentTime+0.08;
+ melI=0;melT=t;basI=0;basT=t;
+}
+function playNote(midi,start,dur,wave,vol){
+ try{
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=wave;o.frequency.value=freqOf(midi);
+  g.gain.setValueAtTime(0.0001,start);
+  g.gain.linearRampToValueAtTime(vol,start+0.015);
+  g.gain.setValueAtTime(vol,start+Math.max(0.015,dur-0.05));
+  g.gain.linearRampToValueAtTime(0.0001,start+dur);
+  o.connect(g);g.connect(master);
+  o.start(start);o.stop(start+dur+0.03);
+ }catch(e){}
+}
+function musTick(){
+ if(!AC||!musOn||!TRACKS[curTrk])return;
+ var tr=TRACKS[curTrk],spb=60/tr.bpm,look=AC.currentTime+0.32;
+ var guard=0;
+ while(melT<look&&guard++<40){
+  var m=tr.mel[melI%tr.mel.length],d=m[1]*spb*0.92;
+  playNote(m[0],melT,d,tr.wave,0.05);
+  melT+=m[1]*spb;melI++;
+ }
+ guard=0;
+ while(basT<look&&guard++<40){
+  var b=tr.bass[basI%tr.bass.length],db=b[1]*spb*0.92;
+  playNote(b[0],basT,db,'triangle',0.055);
+  basT+=b[1]*spb;basI++;
+ }
+}
+function wantTrack(){
+ try{
+  if(window.state&&state.night)return 'night';
+  if(window.state&&window.FACT&&FACT[state.scr])return state.scr;
+ }catch(e){}
+ return 'main';
+}
+function updateMusic(){
+ var w=wantTrack();
+ if(w===curTrk)return;
+ curTrk=w;
+ if(AC)resetSeq();
+}
+function paintMusBtn(){
+ var mb=document.getElementById('musbtn');
+ if(!mb||mb.hasAttribute('data-fe-dummy'))return;
+ mb.classList.toggle('off',!musOn);
+ mb.textContent=musOn?'♪':'♪';
+ mb.title=musOn?'Музыка: включена (нажми — выключить)':'Музыка: выключена (нажми — включить)';
+}
+function toggleMusic(){
+ musOn=!musOn;
+ try{localStorage.setItem('vi_music_v1',musOn?'on':'off')}catch(e){}
+ if(master){try{master.gain.setTargetAtTime(musOn?0.9:0,AC.currentTime,0.05)}catch(e){}}
+ if(musOn&&AC)resetSeq();
+ paintMusBtn();
+}
+/* музыка и полный экран просыпаются от первого касания — так требуют браузеры */
+document.addEventListener('pointerdown',function(){
+ try{ensureMusic()}catch(e){}
+ try{tryFS()}catch(e){}
+},true);
+/* ⛶ НА ВЕСЬ ЭКРАН: ручная кнопка — работает всегда */
+try{
+ var fb=document.getElementById('fsbtn');
+ if(fb&&!fb.hasAttribute('data-fe-dummy')&&!fb.dataset.feFs){
+  fb.dataset.feFs='1';
+  fb.addEventListener('click',function(){
+   try{
+    var fe=document.fullscreenElement||document.webkitFullscreenElement;
+    if(fe){
+     var x=document.exitFullscreen||document.webkitExitFullscreen;
+     if(x)x.call(document);
+    }else{
+     fsTries=0;goFullscreen();
+    }
+   }catch(e){}
+  });
+ }
+}catch(e){}
+
 addHdrBtns();
-if(window.console)console.info('fe_extras '+MARK+' загружен');
+buildRotate();
+refreshOrient();
+window.addEventListener('resize',refreshOrient);
+window.addEventListener('orientationchange',function(){setTimeout(refreshOrient,150)});
+/* музыка следует за экраном: лицевая/меню → главная тема, цех → тема завода, ночь → ночная */
+try{
+ var _ra=window.renderAll;
+ if(typeof _ra==='function'){
+  window.renderAll=function(){
+   var r=_ra.apply(this,arguments);
+   try{updateMusic()}catch(e){}
+   return r;
+  };
+ }
+ var _an=window.applyNight;
+ if(typeof _an==='function'){
+  window.applyNight=function(){
+   var r=_an.apply(this,arguments);
+   try{updateMusic()}catch(e){}
+   return r;
+  };
+ }
+}catch(e){}
+if(window.console)console.info('fe_extras '+MARK+' загружен · музыка и телефон активны');
+/* диагностика для проверок: окно.FEmusic — тема, вкл/выкл, состояние звука */
+try{
+ window.FEmusic={
+  get track(){return curTrk},
+  get on(){return musOn},
+  get ctx(){return AC?AC.state:'нет'},
+  get phone(){return document.body.classList.contains('phone')},
+  get portrait(){return document.body.classList.contains('portrait')}
+ };
+}catch(e){}
 })();
