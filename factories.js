@@ -1,27 +1,38 @@
 /* ============================================================
-   ВЫЕЗДНОЙ ИНЖЕНЕР — сборка 5.0.4 · factories.js
-   5 заводов × 21 смена = 105 уровней.
+   ВЫЕЗДНОЙ ИНЖЕНЕР — сборка 5.0.17 · factories.js
+   5 заводов. В 5.0.12 поменян ТОЛЬКО ЦЕХ №2 · ХРОНОС-М:
+   смены 8–15 — одобренные механики (день-мастер / день-инженер /
+   ночь-мастер / ночь-инженер, 15 смен = 7 + 4 + 4).
+   Остальные цеха — ровно как были: 21 смена = 7+7+7.
    Смена 1 каждого завода — точная конфигурация одобренной болванки v8.
-   Смены 2–21 строит детерминированный генератор (тот же вид маршрута,
-   те же детали, те же повороты; сложность растёт: длиннее маршрут,
-   больше сбитых деталей).
-   НОВОЕ (5.0.4): в сид добавлена ЭПОХА СБРОСА (vi_reset_epoch_v1).
-   После сброса прогресса эпоха растёт на 1 — и ВСЕ раскладки смен 2–21
-   собираются заново, не повторяя те, что были до сброса. До первого
-   сброса раскладки ровно те же, что были в 5.0.1–5.0.3 (эпоха = 0).
+   Смены 2–21 (у Хроноса 2–7) строит детерминированный генератор.
+   ЭПОХА СБРОСА (vi_reset_epoch_v1): после сброса раскладки новые;
+   у новых цехов Хроноса раскладка = смена + эпоха (вариант 0 —
+   точные раскладки одобренных болванок 12/13/14).
    ============================================================ */
-window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.factories=12;/*страж версии*/
+window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.factories=16;/*страж версии*/
 
-/* ---------- этапы сложности: 21 смена завода = 7+7+7 ---------- */
+/* ---------- этапы сложности: 21 смена завода = 7+7+7 ----------
+   5.0.12: у Хроноса-М (цех №2) своя лестница — 15 смен = 7+4+4
+   по одобренному переносу (новичок как был, мастер 8–11, инженер 12–15). */
 var TIERS=[
  {name:'НОВИЧОК',cls:'nov',a:1,b:7},
  {name:'МАСТЕР',cls:'mas',a:8,b:14},
  {name:'ИНЖЕНЕР',cls:'eng',a:15,b:21}
 ];
-function tierOf(n){
+var TIERS2=[
+ {name:'НОВИЧОК',cls:'nov',a:1,b:7},
+ {name:'МАСТЕР',cls:'mas',a:8,b:11},
+ {name:'ИНЖЕНЕР',cls:'eng',a:12,b:15}
+];
+function tiersOf(fk){return (fk==='f1'||fk==='f2')?TIERS2:TIERS}
+function maxN(fk){return (fk==='f1'||fk==='f2')?15:21}
+function doneN(fk){return (fk==='f1'||fk==='f2')?16:22}
+function tierOf(n,fk){
  n=Math.max(1,Math.min(21,n|0));
- for(var i=0;i<TIERS.length;i++){if(n<=TIERS[i].b)return TIERS[i]}
- return TIERS[2];
+ var T=(fk==='f1'||fk==='f2')?TIERS2:TIERS;
+ for(var i=0;i<T.length;i++){if(n<=T[i].b)return T[i]}
+ return T[T.length-1];
 }
 
 /* ---------- конфиг заводов ---------- */
@@ -101,7 +112,7 @@ var L1CONF={
 };
 
 /* ---------- детерминированный сид (+ эпоха сброса: после сброса раскладки новые) ---------- */
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* ГПСЧ — единый: window.FEcore.rng (fe_core.js 5.0.17) */
 function resetEpoch(){try{return (+localStorage.getItem('vi_reset_epoch_v1'))||0}catch(e){return 0}}
 function lvlSeed(fk,n){return 1013904223+fk.charCodeAt(1)*7919+n*104729+resetEpoch()*304250263}
 
@@ -204,15 +215,28 @@ function edgePt(cell,dir){
  return [p[0],p[1]-70];
 }
 
-/* ---------- сборка уровня ---------- */
+/* ---------- сборка уровня ----------
+   5.0.12: смены 8–15 Хроноса-М отдаются новым цехам (HR_* в engine.js):
+   конфиг несёт номер смены, пояс и штамп; раскладку собирает
+   модуль механики по сиду (смена + эпоха сброса). */
 function buildLevel(fk,n){
  var f=FACT[fk],cfg,i;
+ if(fk==='f2'&&n>=8){
+  var tr=tiersOf('f2');
+  var cls='eng';
+  if(n<=11)cls='mas';
+  return {n:n,hr:cls,dims:[],stamp:f.stampT.replace('ЛИСТ 1','ЛИСТ '+n)};
+ }
+ if(fk==='f1'&&n>=8){
+  var cls1=(n<=11)?'mas':'eng';
+  return {n:n,hr:cls1,dims:[],stamp:f.stampT.replace('ЛИСТ 1','ЛИСТ '+n)};
+ }
  if(n===1){
   var c0=L1CONF[fk];
   cfg={cells:c0.cells.map(function(c){return c.slice()}),
        targets:c0.targets.slice(),offs:c0.offs.slice(),step:c0.step,dims:c0.dims.slice()};
  }else{
-  var rnd=mulberry32(lvlSeed(fk,n));
+  var rnd=FEcore.rng(lvlSeed(fk,n));
   var vmax=Math.min(6,1+Math.floor((n-1)/3));
   var cells=genRoute(rnd,vmax);
   var targets=targetsFor(fk,cells);
@@ -251,7 +275,17 @@ function buildLevel(fk,n){
        propPts:{start:edgePt(cells[0],dirOf(cells[0],cells[1])),
                 end:edgePt(cells[N-1],dirOf(cells[N-2],cells[N-1]))}};
  }
+ /* P3 (5.0.17): уникальные механики — ВЕСЬ мастер-пояс смен 8-14 трёх заводов
+    (в 5.0.13-5.0.16 была только первая смена 8). Уровень li = n-8 (0..6),
+    сложность растёт внутри fe_pilots.js; смены 15-21 и все ночи — базовые цеха.
+    Вольтаж-9 (f3) — «ПАМЯТЬ ЩИТКА», Молочный Двор (f4) — «РАЗВОДКА ТРУБ»,
+    Стальград (f5) — «КОТЁЛ · ДАВЛЕНИЕ». */
+ if(n>=8&&n<=14&&(fk==='f3'||fk==='f4'||fk==='f5')){
+  cfg.pilot=(fk==='f3')?'fuses':(fk==='f4')?'pipes':'pressure';
+ }
  cfg.n=n;
  cfg.stamp=f.stampT.replace('ЛИСТ 1','ЛИСТ '+n);
+ /* 5.0.17: базовый цех днём не должен писать «НОЧНАЯ СМЕНА» на штампе */
+ if(!(window.state&&state.night))cfg.stamp=cfg.stamp.replace('НОЧНАЯ СМЕНА','ДНЕВНАЯ СМЕНА');
  return cfg;
 }

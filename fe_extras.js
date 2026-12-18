@@ -1,4 +1,4 @@
-/* ВЫЕЗДНОЙ ИНЖЕНЕР — fe_extras v6.9 · надстройка над каркасом 5.0.6
+/* ВЫЕЗДНОЙ ИНЖЕНЕР — fe_extras v6.13 · надстройка над каркасом 5.0.17
    Что делает:
    1) Кнопки в шапке: «? ИНСТРУКЦИЯ ИГРЫ» (лицевая), СУМКА (в цеху,
       в меню заводов и на карте смен), «✕ СМЕНА ЗАКОНЧЕНА» (только ночью),
@@ -17,20 +17,23 @@
    8) ТЕЛЕФОН: на телефоне игра просится в полный экран и в горизонталь;
       если телефон стоит вертикально — вежливая заставка «Поверни телефон».
    9) МУЗЫКА: своя мелодия на лицевой, у каждого завода своя, ночью — своя.
-      Играется прямо из кода (WebAudio), без файлов и интернета; кнопка ♪ — вкл/выкл. */
-window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.extras='6.9';/*страж версии*/
+      Играется прямо из кода (WebAudio), без файлов и интернета; кнопка ♪ — вкл/выкл.
+  10) 5.0.17: прибор Хроноса переименован («Шестерённый захват» — раньше
+      совпадал с наградой Сладкого «Магнитный захват»); обработчик ошибок
+      перенесён в fe_core.js (был третий дубль). */
+window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.extras='6.13';/*страж версии*/
 (function(){
 'use strict';
 
 var KEYS=['f1','f2','f3','f4','f5'];
 var TOOLS={
  f1:{name:'Лазерный нивелир',parts:['Корпус','Призма','Штатив']},
- f2:{name:'Магнитный захват',parts:['Рама','Магнит','Тросик']},
+ f2:{name:'Шестерённый захват',parts:['Рама','Шестерня','Тросик']},
  f3:{name:'Часовой калибратор',parts:['Механизм','Циферблат','Стрелка']},
  f4:{name:'Тепловизор',parts:['Матрица','Объектив','Рукоятка']},
  f5:{name:'Мастер-ключ цеха',parts:['Заготовка','Нарез','Накладка']}
 };
-var MARK='v6.9-ok';
+var MARK='v6.13-ok';
 if(window.FE_EXTRAS===MARK){if(window.console)console.warn('fe_extras подключен дважды — проверьте index.html');return}
 window.FE_EXTRAS=MARK;
 
@@ -50,7 +53,7 @@ function saveA(a){try{localStorage.setItem('fe_awards_v1',JSON.stringify(a))}cat
 function icon(k){
  var s='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">';
  if(k==='f1')s+='<path d="M10 50 L32 14 L54 50 Z"/><path d="M32 36 v10"/><circle cx="32" cy="30" r="3"/><path d="M32 24 v-6"/>';
- else if(k==='f2')s+='<path d="M18 14 v16 a14 14 0 0 0 28 0 V14"/><path d="M18 14 h10 v8 h-10 z" fill="currentColor"/><path d="M36 14 h10 v8 h-10 z" fill="currentColor"/>';
+ else if(k==='f2')s+='<circle cx="32" cy="32" r="12"/><circle cx="32" cy="32" r="5"/><path d="M32 14 v6 M32 44 v6 M14 32 h6 M44 32 h6 M19 19 l4 4 M41 41 l4 4 M45 19 l-4 4 M19 45 l4 -4"/>';
  else if(k==='f3')s+='<circle cx="32" cy="36" r="16"/><path d="M32 36 V26 M32 36 l8 5"/><path d="M24 14 h16"/>';
  else if(k==='f4')s+='<rect x="12" y="18" width="40" height="30" rx="5"/><path d="M20 40 q6 -14 12 0 q6 -14 12 0"/><path d="M26 12 h12"/>';
  else s+='<circle cx="24" cy="24" r="10"/><path d="M31 31 L52 52 M46 46 l6 -6 M40 40 l6 -6"/>';
@@ -93,14 +96,14 @@ var css=document.createElement('style');css.textContent=
 '.feRow .feIco svg{width:100%;height:100%}'+
 '.feRow b{display:block;font-size:14px;color:#2a2016}'+
 'body.night .feRow b{color:#e8eeff}'+
-'.feRow .feSub{font-size:12px;opacity:.72;color:#2a2016}'+
+'.feRow .feSub{font-size:12.5px;opacity:.72;color:#2a2016}'+
 'body.night .feRow .feSub{color:#9fb4d4}'+
 '.feRow .feParts{margin:0}'+
 /* СУМКА — в цеху, в меню заводов и на карте смен; выход из ночи — только ночью */
 '.feBagBtn{display:none;align-items:center;height:38px;padding:0 14px;border-radius:10px;border:2px solid #b8a888;background:#fffaf0;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:1px;color:#2a2016}'+
 'body.inws .feBagBtn,body.shownav .feBagBtn{display:inline-flex}'+
 'body.night .feBagBtn{background:transparent;border-color:#3c5c96;color:#cfe4ff}'+
-'.feNightExit{display:none;align-items:center;height:38px;padding:0 14px;border-radius:10px;border:2px solid #c0392b;background:#fff3ef;color:#c0392b;cursor:pointer;font-family:inherit;font-size:12px;font-weight:700;letter-spacing:1px}'+
+'.feNightExit{display:none;align-items:center;height:38px;padding:0 14px;border-radius:10px;border:2px solid #c0392b;background:#fff3ef;color:#c0392b;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:1px}'+
 'body.night .feNightExit{display:inline-flex}'+
 'body.night .feNightExit:hover{background:#c0392b;color:#fff}'+
 /* МУЗЫКА: кнопка ♪ видна на всех экранах, вкл/выкл, выбор сохраняется */
@@ -132,7 +135,7 @@ var css=document.createElement('style');css.textContent=
 /* СБРОС */
 '.feReset li{list-style:none;position:relative;padding-left:28px;font-size:13.5px;line-height:1.5;color:#4a3f30;margin-bottom:7px;text-align:left}'+
 'body.night .feReset li{color:#cfe4ff}'+
-'.feReset li .x{position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;background:#c0392b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}'+
+'.feReset li .x{position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;background:#c0392b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800}'+
 '.feReset .qrow{margin-top:12px;background:#f6e9d2;border:2px solid #d8c9a8;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px}'+
 'body.night .feReset .qrow{background:rgba(90,162,232,.12);border-color:#2c5c96}'+
 '.feReset .qrow .qtxt{font-size:15px;font-weight:800;color:#3a2f22}'+
@@ -144,7 +147,7 @@ var css=document.createElement('style');css.textContent=
 '.feReset .dobtn{flex:1;padding:12px 0;border-radius:12px;border:none;background:#c0392b;color:#fff;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:2px;cursor:pointer}'+
 '.feReset .cancelb{flex:1;padding:12px 0;border-radius:12px;border:2px solid #b8a888;background:#fffaf0;color:#6a5a40;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer}'+
 'body.night .feReset .cancelb{background:transparent;border-color:#3c5c96;color:#cfe4ff}'+
-'.feReset .feFoot{margin-top:12px;font-size:11.5px;color:#9a8a6f;line-height:1.5}'+
+'.feReset .feFoot{margin-top:12px;font-size:12.5px;color:#9a8a6f;line-height:1.5}'+
 'body.night .feReset .feFoot{color:#9fb4d4}';
 document.head.appendChild(css);
 
@@ -215,7 +218,7 @@ function openHelp(){
  '<h3>? ИНСТРУКЦИЯ ИГРЫ</h3>'+
  '<div class="feSub">как играть · прогресс · правила · сброс · особенности</div>'+
  '<div class="feHsec"><h4>КАК ИГРАТЬ</h4>'+
- li('Ты — выездной инженер. Объезжаешь <b>5 заводов</b>: Сладкий штамп, Хронос-М, Вольтаж-9, Молочный Двор, Стальград. На каждом — <b>21 смена</b>, всего <b>105 смен</b>.')+
+ li('Ты — выездной инженер. Объезжаешь <b>5 заводов</b>: Сладкий штамп, Хронос-М, Вольтаж-9, Молочный Двор, Стальград. Смен всего <b>93</b>: по 21 — Вольтаж-9, Молочный Двор, Стальград; по 15 — Сладкий штамп и Хронос-М.')+
  li('В каждой смене — <b>наряд</b>: найди на схеме цеха неисправную машину и приведи её в рабочий порядок — выставь механизмы в правильные положения.')+
  li('Смену сдал — открылась следующая. <b>Кнопка «МЕНЮ»</b> возвращает в меню заводов, «⌂» — на лицевую.')+
  li('В цеху работает <b>зум</b> (кнопки + и −, колесо, щипок) — перетаскивания нет.')+
@@ -239,9 +242,9 @@ function openHelp(){
  li('Что это даёт: чистый старт, заново все награды и свежие раскладки смен.')+
  '</div>'+
  '<div class="feHsec"><h4>ОСОБЕННОСТИ ИГРЫ</h4>'+
- li('<b>105 смен на 5 заводах</b> — у каждого свой цех, свои машины и детали.')+
+ li('<b>93 смены на 5 заводах</b> — у каждого свой цех, свои машины и детали.')+
  li('<b>Ночная смена — отдельная игра</b>: свой прогресс, свой сюжет.')+
- li('<b>Карта смен с поясами и звёздами</b> за каждую смену.')+
+ li('<b>Карта смен с поясами и звёздами</b> за каждую смену; тап по сданной — <b>повтор и пересдача звёзд</b>.')+li('<b>Звуки событий</b>: установка детали, ошибка, победа. Кнопка 🔊 в шапке — вкл/выкл; выбор запоминается.')+
  li('<b>Сумка инженера</b> с приборами; крупные цветные кнопки шапки; зум без перетаскивания.')+
  li('<b>Музыка</b>: своя мелодия на лицевой, у каждого завода своя, ночью — своя. Кнопка ♪ в шапке включает и выключает её; выбор запоминается.')+
  li('<b>На телефоне</b>: держи телефон горизонтально — игра сама попросит весь экран, а в вертикальном положении напомнит развернуть.')+
@@ -310,26 +313,28 @@ function updateStorySafe(){
  if(!el||el.hasAttribute('data-fe-dummy'))return;
  if(!window.FACT||!window.state||!window.CUR||!CUR.cfg)return;
  var f=FACT[CUR.fk];if(!f||!f.story){el.style.display='none';return}
- var on=state.night&&[1,7,14,21].indexOf(CUR.cfg.n)>=0;
+ var on=state.night&&([1,7,14,21].indexOf(CUR.cfg.n)>=0||(CUR.fk==='f1'&&(CUR.cfg.n===11||CUR.cfg.n===15)));
  if(on){
   el.innerHTML='<div class="sf">'+(window.faceSVG?faceSVG(f.story.who):'')+'</div><div><div class="sw">'+f.story.name+'</div><div class="st">'+f.story.text+'</div></div>';
   el.style.display='flex';
  }else el.style.display='none';
 }
 
-/* ---------- награды: мост через родной onWin ---------- */
-if(typeof window.onWin==='function'&&!window.FEonWin)window.FEonWin=window.onWin;
-
-var _prevWin=window.FEonWin;
-window.FEonWin=function(){
+/* ---------- награды: подписка на хук 'win' (5.0.17, вместо обёртки FEonWin).
+   Подписка «спереди» (front): prev читается ДО сдвига прогресса основным
+   обработчиком app.js; сама проверка отложена на setTimeout(0) — к этому
+   моменту прогресс уже сдвинут (то же поведение, что у старой обёртки) ---------- */
+if(window.FEcore)FEcore.on('win',function(){
  var C=window.CUR,fk=C&&C.fk,n=C&&C.cfg&&C.cfg.n;
  var prev=(fk&&window.state&&state.p)?(state.p[fk]||0):null;
- if(_prevWin)try{_prevWin()}catch(e){}
+ setTimeout(function(){
  try{
   if(!fk||!n||prev===null)return;
   if(state.night)return;              /* ночью награды сумки не выдаются */
   if((state.p[fk]||0)<=prev)return;   /* смена не закрыта — награды нет */
   var a=loadA();
+  /* 5.0.12: порог значка мастера — по лестнице завода (Хронос-М: смена 11) */
+  var badgeN=(fk==='f1'||fk==='f2')?11:14;
   if(n===7){
    if(!a.tools[fk]){
     a.tools[fk]=true;saveA(a);
@@ -339,11 +344,16 @@ window.FEonWin=function(){
      '<button class="feBtn" data-fe="close">В ЦЕХ</button>');
     finaleCheck(a);
    }
-  }else if(n===14){
+  }else if(n===badgeN){
    if(!a.badges[fk]){
     a.badges[fk]=true;saveA(a);
+    var sub=(fk==='f1')
+     ?(FACT[fk].name+' — '+badgeN+' смен сдано. Этап «Мастер» закрыт: матрицы, пресс и печь — по листу без лишних ходов.')
+     :(fk==='f2')
+     ?(FACT[fk].name+' — '+badgeN+' смен сдано. Этап «Мастер» закрыт: цепь, труба и пуск — по листу без лишних ходов.')
+     :(FACT[fk].name+' — '+badgeN+' смен сдано. Этап «Мастер» закрыт: маршрут до 14 клеток, сбито 3–5 деталей — и всё без подсказок.');
     openCard('<div class="feIco">'+badgeSVG()+'</div><h3>ЗНАЧОК МАСТЕРА</h3>'+
-     '<div class="feSub">'+FACT[fk].name+' — 14 смен сдано. Этап «Мастер» закрыт: маршрут до 13 клеток, сбито 3–5 деталей — и всё без подсказок.</div>'+
+     '<div class="feSub">'+sub+'</div>'+
      '<div class="feInbag">✓ ЗНАЧОК МАСТЕРА • '+FACT[fk].name+'</div>'+
      '<button class="feBtn" data-fe="close">В ЦЕХ</button>');
    }
@@ -359,41 +369,21 @@ window.FEonWin=function(){
    }
   }
  }catch(e){if(window.console)console.error('fe_extras:',e)}
-};
+ },0);
+},true);
 
-/* ---------- ночь не пишется в адрес ---------- */
-window.syncHash=function(){
- try{
-  var s='#'+state.scr;
-  if(location.hash!==s)history.replaceState(null,'',s);
- }catch(e){}
-};
+/* ---------- «ночь не пишется в адрес» — syncHash app.js делает это сам
+   (дубль-обёртка удалена по аудиту 5.0.17) ---------- */
 
-/* ---------- обёртка отрисовки цеха ---------- */
-var _rf=window.renderFactory;
-if(typeof _rf==='function'){
- window.renderFactory=function(fk,cfg){
-  var r=_rf(fk,cfg);
-  var wc=document.getElementById('winchip');
-  if(wc&&!wc.hasAttribute('data-fe-dummy'))wc.textContent='МАРШРУТ СОБРАН';
-  updateStorySafe();
-  try{updateMusic()}catch(e){}
-  return r;
- };
-}
+/* ---------- отрисовка цеха: подписка на хук renderFactory (5.0.17) ---------- */
+if(window.FEcore)FEcore.on('renderFactory',function(){
+ var wc=document.getElementById('winchip');
+ if(wc&&!wc.hasAttribute('data-fe-dummy'))wc.textContent='МАРШРУТ СОБРАН';
+ updateStorySafe();
+ try{updateMusic()}catch(e){}
+});
 
-/* ---------- ошибки видны ---------- */
-window.onerror=function(m,src,l){
- try{console.error('FE:',m,src,l)}catch(e){}
- try{
-  var t=document.createElement('div');
-  t.textContent='Сбой: '+m;
-  t.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#c0392b;color:#fff;padding:8px 14px;border-radius:10px;z-index:99;font-size:12px;max-width:90%';
-  document.body.appendChild(t);
-  setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},6000);
- }catch(e){}
- return false;
-};
+/* ---------- ошибки видны: один обработчик — в fe_core.js (5.0.17) ---------- */
 
 /* ---------- чистка мусорного razr в сохранении ---------- */
 try{
@@ -612,25 +602,11 @@ buildRotate();
 refreshOrient();
 window.addEventListener('resize',refreshOrient);
 window.addEventListener('orientationchange',function(){setTimeout(refreshOrient,150)});
-/* музыка следует за экраном: лицевая/меню → главная тема, цех → тема завода, ночь → ночная */
-try{
- var _ra=window.renderAll;
- if(typeof _ra==='function'){
-  window.renderAll=function(){
-   var r=_ra.apply(this,arguments);
-   try{updateMusic()}catch(e){}
-   return r;
-  };
- }
- var _an=window.applyNight;
- if(typeof _an==='function'){
-  window.applyNight=function(){
-   var r=_an.apply(this,arguments);
-   try{updateMusic()}catch(e){}
-   return r;
-  };
- }
-}catch(e){}
+/* музыка следует за экраном: подписки на хуки renderAll/night (5.0.17) */
+if(window.FEcore){
+ FEcore.on('renderAll',function(){try{updateMusic()}catch(e){}});
+ FEcore.on('night',function(){try{updateMusic()}catch(e){}});
+}
 if(window.console)console.info('fe_extras '+MARK+' загружен · музыка и телефон активны');
 /* диагностика для проверок: окно.FEmusic — тема, вкл/выкл, состояние звука */
 try{
