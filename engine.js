@@ -28,7 +28,10 @@
    НОВОЕ (5.0.16): ночью смены 8-21 заводов 3-5 не показывают чужой
    цех Хроноса; надписи «запас +2» -> «+4» у дневного Хронос-инженера.
    ============================================================ */
-window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.engine=21;/*страж версии*/
+window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.engine=22;/*страж версии*/
+/* 5.0.20 (ТЕЛЕФОН): все 6 подгонов лист-цехов ниже зовут VI_mobFit (fe_extras.js):
+   на телефоне — «вписать по ширине» (один % на всех уровнях) + прокрутка
+   по высоте + зум кнопками; на ПК VI_mobFit не существует — формула прежняя. */
 
 var CELL=140,OX=150,OY=40,SW=1280,SH=640;
 function cc(c,r){return [OX+c*CELL+70,OY+r*CELL+70]}
@@ -1293,7 +1296,7 @@ function fit(){
  var vp=document.getElementById('viewport');
  if(!f||!wrap||!vp)return;
  var w=1312,h=f.offsetHeight||760;
- var s=Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12);
+ var s=(window.VI_mobFit?VI_mobFit(vp,w,h):Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12));
  if(!isFinite(s)||s<=0.05)s=1;
  S.scale=s;
  f.style.transform='scale('+s+')';
@@ -2636,7 +2639,7 @@ function fit(){
  var vp=document.getElementById('viewport');
  if(!f||!wrap||!vp)return;
  var w=1312,h=f.offsetHeight||760;
- var s=Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12);
+ var s=(window.VI_mobFit?VI_mobFit(vp,w,h):Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12));
  if(!isFinite(s)||s<=0.05)s=1;
  S.scale=s;
  f.style.transform='scale('+s+')';
@@ -3622,7 +3625,7 @@ function fit(){
  var vp=document.getElementById('viewport');
  if(!f||!wrap||!vp)return;
  var w=1312,h=f.offsetHeight||700;
- var sc=Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12);
+ var sc=(window.VI_mobFit?VI_mobFit(vp,w,h):Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12));
  if(!isFinite(sc)||sc<=0.05)sc=1;
  f.style.transform='scale('+sc+')';
  wrap.style.width=(w*sc)+'px';
@@ -4351,7 +4354,7 @@ function fit(){
  var vp=document.getElementById('viewport');
  if(!f||!wrap||!vp)return;
  var w=1312,h=f.offsetHeight||760;
- var sc=Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12);
+ var sc=(window.VI_mobFit?VI_mobFit(vp,w,h):Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12));
  if(!isFinite(sc)||sc<=0.05)sc=1;
  f.style.transform='scale('+sc+')';
  wrap.style.width=(w*sc)+'px';
@@ -5270,7 +5273,7 @@ function fit(){
  var vp=document.getElementById('viewport');
  if(!f||!wrap||!vp)return;
  var w=1312,h=f.offsetHeight||760;
- var s=Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12);
+ var s=(window.VI_mobFit?VI_mobFit(vp,w,h):Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12));
  if(!isFinite(s)||s<=0.05)s=1;
  S.scale=s;
  f.style.transform='scale('+s+')';
@@ -5952,7 +5955,7 @@ function fit(){
  var vp=document.getElementById('viewport');
  if(!f||!wrap||!vp)return;
  var w=1312,h=f.offsetHeight||760;
- var s=Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12);
+ var s=(window.VI_mobFit?VI_mobFit(vp,w,h):Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12));
  if(!isFinite(s)||s<=0.05)s=1;
  S.scale=s;
  f.style.transform='scale('+s+')';

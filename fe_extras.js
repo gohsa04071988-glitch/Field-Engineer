@@ -24,8 +24,15 @@
       Играется прямо из кода (WebAudio), без файлов и интернета; кнопка ♪ — вкл/выкл.
   10) 5.0.17: прибор Хроноса переименован («Шестерённый захват» — раньше
       совпадал с наградой Сладкого «Магнитный захват»); обработчик ошибок
-      перенесён в fe_core.js (был третий дубль). */
-window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.extras='7.0';/*страж версии*/
+      перенесён в fe_core.js (был третий дубль).
+  11) 5.0.20 ТЕЛЕФОН: ЕДИНЫЙ масштаб всех лист-цехов — «вписать по ширине
+      экрана», поэтому процент одинаковый на любом уровне (было 37–55%
+      по-разному на каждом). Лист выше экрана — цех прокручивается пальцем.
+      Кнопки − % + ⟲ (справа внизу) меняют масштаб — масштаб теперь
+      МОЖНО менять. Плашки не наезжают на цех: сюжет компактнее и
+      разворачивается тапом, победа снизу, в шапке скрыты вкладки заводов.
+      На ПК формула подгона прежняя — ПК не тронут. */
+window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.extras='7.1';/*страж версии*/
 (function(){
 'use strict';
 
@@ -37,7 +44,7 @@ var TOOLS={
  f4:{name:'Тепловизор',parts:['Матрица','Объектив','Рукоятка']},
  f5:{name:'Мастер-ключ цеха',parts:['Заготовка','Нарез','Накладка']}
 };
-var MARK='v7.0-mob';
+var MARK='v7.1-mob';
 if(window.FE_EXTRAS===MARK){if(window.console)console.warn('fe_extras подключен дважды — проверьте index.html');return}
 window.FE_EXTRAS=MARK;
 
@@ -673,7 +680,114 @@ if(window.FEcore){
  FEcore.on('renderAll',function(){try{updateMusic()}catch(e){}});
  FEcore.on('night',function(){try{updateMusic()}catch(e){}});
 }
-if(window.console)console.info('fe_extras '+MARK+' загружен · музыка и телефон активны (5.0.19: весь экран сразу)');
+if(window.console)console.info('fe_extras '+MARK+' загружен · музыка, телефон и единый масштаб цехов активны (5.0.20)');
+
+/* ---------- 11) ТЕЛЕФОН 5.0.20: единый масштаб лист-цехов + зум ---------- */
+try{
+ var mzStyle=document.createElement('style');
+ mzStyle.textContent=
+  '#mzoomhud{display:none;position:fixed;right:10px;bottom:14px;z-index:9600;gap:6px;align-items:center;'+
+  'background:rgba(11,22,38,.92);border:2px solid #3c5c96;border-radius:12px;padding:5px;box-shadow:0 8px 22px rgba(0,0,0,.4)}'+
+  '#mzoomhud.on{display:flex}'+
+  '#mzoomhud button{width:34px;height:34px;border-radius:8px;border:1px solid #3c5c96;background:#16273f;color:#cfe4ff;'+
+  'font:700 16px inherit;font-family:inherit;cursor:pointer;padding:0}'+
+  '#mzoomhud button:active{background:#2a4c78}'+
+  '#mzpct{min-width:46px;text-align:center;color:#ffb43c;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.5px}'+
+  '#hroot.mobscroll{overflow:auto;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch;scrollbar-width:none}'+
+  '#hroot.mobscroll::-webkit-scrollbar{display:none}'+
+  'body.phone .tabs,body.phone .nightchip{display:none!important}'+
+  'body.phone .storyP{max-width:62%;padding:6px 9px}'+
+  'body.phone .storyP .sf{width:28px;height:28px}'+
+  'body.phone .storyP .sw{font-size:12px;margin-bottom:1px}'+
+  'body.phone .storyP .st{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'+
+  'body.phone .storyP.exp .st{display:block;-webkit-line-clamp:unset;overflow:visible}'+
+  'body.phone .winchip{top:auto;bottom:58px;font-size:12.5px;padding:6px 14px}'+
+  'body.phone .feNightExit{height:30px;padding:0 9px;font-size:12px}'+
+  'body.phone #feNote{font-size:12px!important;padding:8px 12px!important;max-width:94%!important;top:50px!important}';
+ document.head.appendChild(mzStyle);
+}catch(e){}
+
+/* ЕДИНЫЙ МОБИЛЬНЫЙ ПОДГОН. Все лист-цехи имеют базу 1312px, поэтому
+   «вписать по ширине» даёт ОДИН и тот же процент на любом уровне и
+   любом заводе. Лист выше экрана → #hroot прокручивается пальцем. */
+window.__viMobM=1;
+window.VI_mobFit=function(vp,w,h){
+  /* ПК не трогаем: та же формула, что была в 5.0.19 (вписать в экран, потолок 112%) */
+  if(!document.body||!document.body.classList.contains('phone')){
+    return Math.min((vp.clientWidth-4)/w,(vp.clientHeight-4)/h,1.12);
+  }
+  var m=window.__viMobM||1;
+  var s=(vp.clientWidth-6)/w*m;
+  s=Math.max(0.45,Math.min(1.35,s));
+  var hr=document.getElementById('hroot');
+  if(hr){
+    /* сверяем с РЕАЛЬНЫМ контейнером цеха (шапка бывает в два ряда) и
+       допускаем всего 4px — иначе нижняя кромка листа срезается без прокрутки */
+    var boxH=hr.clientHeight>0?hr.clientHeight:vp.clientHeight;
+    var boxW=hr.clientWidth>0?hr.clientWidth:vp.clientWidth;
+    var need=(h*s>boxH+4)||(w*s>boxW+4);
+    hr.classList.toggle('mobscroll',need);
+  }
+  return s;
+};
+/* повторить подгон текущего листа (кнопки зума, смена содержимого листа) */
+window.VI_mobRefit=function(){
+  var ids=['#fit','#hfit','#ssfit','#pfit'];
+  for(var i=0;i<ids.length;i++){
+    var f=document.querySelector(ids[i]);
+    if(f&&f.offsetParent!==null){
+      var wr=f.parentElement,vp=document.getElementById('viewport');
+      if(!wr||!vp)break;
+      var h=f.offsetHeight||760;
+      var s=window.VI_mobFit(vp,1312,h);
+      f.style.transform='scale('+s+')';
+      wr.style.width=(1312*s)+'px';wr.style.height=(h*s)+'px';
+      wr.style.marginTop=Math.max(0,(vp.clientHeight-h*s)/2-4)+'px';
+      var hr=document.getElementById('hroot');
+      if(hr&&hr.classList.contains('mobscroll')&&window.__viLastFit!==f)hr.scrollTop=0;
+      window.__viLastFit=f;
+      var t=Math.round(s*100)+'% • ПОДГОН';
+      ['zoomchip','sszoom'].forEach(function(id){var c=document.getElementById(id);if(c)c.textContent=t});
+      var mp=document.getElementById('mzpct');if(mp)mp.textContent=Math.round(s*100)+'%';
+      break;
+    }
+  }
+};
+try{
+  var mz=document.createElement('div');
+  mz.id='mzoomhud';
+  mz.innerHTML='<button data-m="out" aria-label="Мельче">−</button><span id="mzpct">—</span>'+
+               '<button data-m="in" aria-label="Крупнее">+</button><button data-m="reset" aria-label="Как подобралось">⟲</button>';
+  document.body.appendChild(mz);
+  mz.addEventListener('click',function(ev){
+    var b=ev.target.closest?ev.target.closest('button'):null;if(!b)return;
+    var k=b.getAttribute('data-m');
+    if(k==='in')window.__viMobM=Math.min(1.8,(window.__viMobM||1)*1.25);
+    else if(k==='out')window.__viMobM=Math.max(0.6,(window.__viMobM||1)/1.25);
+    else window.__viMobM=1;
+    try{window.VI_mobRefit()}catch(e){}
+  });
+}catch(e){}
+/* реплика подгона: цех смонтировался / сменился / пересчитался — сверяем масштаб */
+setInterval(function(){
+  try{
+    var hud=document.getElementById('mzoomhud');if(!hud)return;
+    var vis=false,ids=['#fit','#hfit','#ssfit','#pfit'];
+    for(var i=0;i<ids.length;i++){var f=document.querySelector(ids[i]);if(f&&f.offsetParent!==null){vis=true;break}}
+    var on=document.body.classList.contains('phone')&&vis;
+    hud.classList.toggle('on',on);
+    if(on)window.VI_mobRefit();
+  }catch(e){}
+},400);
+/* сюжетная плашка на телефоне: тап — развернуть/свернуть текст */
+try{
+  document.addEventListener('click',function(ev){
+    if(!document.body.classList.contains('phone'))return;
+    var sp=ev.target&&ev.target.closest?ev.target.closest('.storyP'):null;
+    if(sp)sp.classList.toggle('exp');
+  },true);
+}catch(e){}
+
 /* диагностика для проверок: окно.FEmusic — тема, вкл/выкл, состояние звука */
 try{
  window.FEmusic={

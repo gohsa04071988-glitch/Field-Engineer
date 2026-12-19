@@ -24,7 +24,9 @@
       вторым экземпляром (а это и есть «три системы вёрстки» из
       аудита — новая копия не плодится).
    ============================================================ */
-window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.core=2;/*страж версии*/
+window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.core=3;/*страж версии*/
+/* 5.0.20: fitSheet на телефоне идёт через VI_mobFit (fe_extras.js) —
+   единый масштаб всех лист-цехов; ПК-формула не тронута. */
 window.FEcore=(function(){
 'use strict';
 
@@ -212,7 +214,7 @@ function fitSheet(el){
  var f=document.getElementById('pfit'),w=document.getElementById('pfitwrap'),vp=document.getElementById('viewport');
  if(!f||!w||!vp||!el||el.hasAttribute('data-fe-dummy'))return;
  var h=f.offsetHeight||700;
- var sc=Math.min((vp.clientWidth-4)/1312,(vp.clientHeight-4)/h,1.12);
+ var sc=(window.VI_mobFit?VI_mobFit(vp,1312,h):Math.min((vp.clientWidth-4)/1312,(vp.clientHeight-4)/h,1.12));
  if(!isFinite(sc)||sc<=0.05)sc=1;
  f.style.transform='scale('+sc+')';
  w.style.width=(1312*sc)+'px';w.style.height=(h*sc)+'px';

@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>ВЫЕЗДНОЙ ИНЖЕНЕР v5.0.19</title>
+<title>ВЫЕЗДНОЙ ИНЖЕНЕР v5.0.20</title>
 <link rel="stylesheet" href="style.css?v=19">
 <style>
 /* страховка оформления в палитре игры — не заменяет style.css, а дополняет */
@@ -41,7 +41,7 @@ body.night .bigBtn{background:#e8963c;box-shadow:0 6px 0 #8a5416}
   <div class="hdr">
     <div class="hlogo" id="logo-hdr"></div>
     <div class="htitle"><b>ВЫЕЗДНОЙ ИНЖЕНЕР</b><span>смены 1–93 • пять заводов • ночные чертежи</span></div>
-    <span class="vmark">v5.0.19 · extras 7.0 · core 2 · nights 1</span>
+    <span class="vmark">v5.0.20 · extras 7.1 · core 3 · nights 1</span>
     <button class="helpbtn" id="helpbtn" title="Инструкция игры"><span class="q">?</span>ИНСТРУКЦИЯ ИГРЫ</button>
     <span class="nightchip" id="nightchip">&#9790; НОЧНАЯ СМЕНА</span>
     <button class="navbtn home" id="homebtn" title="На лицевую">⌂</button>
@@ -67,7 +67,7 @@ body.night .bigBtn{background:#e8963c;box-shadow:0 6px 0 #8a5416}
       </div>
       <div id="medal" class="medal"></div>
       <div id="mLabel" class="mLabel">ДЕЛО МАСТЕРА</div>
-      <div class="credit">Придумал Егор · собрал GLM · сборка 5.0.19</div>
+      <div class="credit">Придумал Егор · собрал GLM · сборка 5.0.20</div>
     </div>
 
     <!-- ИНТРО -->
@@ -132,18 +132,19 @@ body.night .bigBtn{background:#e8963c;box-shadow:0 6px 0 #8a5416}
 </div>
 
 <script>
-/* Сборка 5.0.19: ожидаемые версии файлов — их сверяет страж в fe_fix.js.
-   ТЕЛЕФОН: manifest.json (весь экран + горизонталь со значка) — рядом с игрой */
-window.VI_EXPECT={css:19,scenes:13,engine:21,factories:16,app:20,extras:'7.0',fix:11,core:2,pilots:2,nights:1};
+/* Сборка 5.0.20: ожидаемые версии файлов — их сверяет страж в fe_fix.js.
+   5.0.20 — ТЕЛЕФОН: единый масштаб лист-цехов, прокрутка, зум кнопками;
+   manifest.json (весь экран + горизонталь со значка) — рядом с игрой */
+window.VI_EXPECT={css:19,scenes:13,engine:22,factories:16,app:20,extras:'7.1',fix:12,core:3,pilots:2,nights:1};
 </script>
-<script src="fe_core.js?v=2"></script>
+<script src="fe_core.js?v=3"></script>
 <script src="scenes.js?v=13"></script>
-<script src="engine.js?v=21"></script>
+<script src="engine.js?v=22"></script>
 <script src="factories.js?v=16"></script>
 <script src="fe_pilots.js?v=2"></script>
 <script src="fe_nights.js?v=1"></script>
 <script src="app.js?v=20"></script>
-<script src="fe_extras.js?v=7.0"></script>
-<script src="fe_fix.js?v=11"></script>
+<script src="fe_extras.js?v=7.1"></script>
+<script src="fe_fix.js?v=12"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* fe_fix v11 — СТРАЖ ВЕРСИИ (5.0.19).
+/* fe_fix v12 — СТРАЖ ВЕРСИИ (5.0.20).
    1) Страж: сверяет версии ВСЕХ 11 файлов (включая fe_nights.js —
       ночные механики f3/f4/f5) со сборкой. Если в папку подмешались
       старые — красная плашка с объяснением, вместо молча мёртвых кнопок.
@@ -6,12 +6,12 @@
       игру; раньше их было три: app/fe_extras/fe_fix).
    3) Двойная привязка кнопок удалена ещё в v9 — клик ведёт один
       обработчик в app.js. */
-window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.fix=11;/*страж версии*/
+window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.fix=12;/*страж версии*/
 (function(){
 'use strict';
 
 /* ---------- СТРАЖ ВЕРСИИ ---------- */
-var VI_EXPECT={css:19,scenes:13,engine:21,factories:16,app:20,extras:'7.0',fix:11,core:2,pilots:2,nights:1};
+var VI_EXPECT={css:19,scenes:13,engine:22,factories:16,app:20,extras:'7.1',fix:12,core:3,pilots:2,nights:1};
 try{
   var H=window.VI_HAVE||{},bad=[];
   var ln=document.querySelector('link[href*="style.css"]');
@@ -33,7 +33,7 @@ try{
     gb.innerHTML='<b style="font-size:16px">ФАЙЛЫ ПЕРЕМЕШАНЫ СО СТАРОЙ ВЕРСИЕЙ</b><br>'+
       bad.join('<br>')+
       '<br><br><b>Как починить:</b> закрой игру. Удали ВСЕ папки vi-5.0.x полностью. '+
-      'Сделай новую пустую папку и распакуй vi-5.0.19 только в неё '+
+      'Сделай новую пустую папку и распакуй vi-5.0.20 только в неё '+
       '(или просто запусти ОБНОВИТЬ.bat — он всё удалит и запустит сам).';
     (document.body||document.documentElement).appendChild(gb);
     if(window.console)console.error('СТРАЖ: подмешаны старые файлы →',bad.join('; '));
@@ -43,5 +43,5 @@ try{
 /* кнопка звуков после загрузки — привести надпись к состоянию */
 try{if(window.FEcore)FEcore.paintSfx()}catch(e){}
 
-if(window.console)console.info('fe_fix v11 загружен · страж версии 5.0.19 активен (код + manifest.json)');
+if(window.console)console.info('fe_fix v12 загружен · страж версии 5.0.20 активен (код + manifest.json)');
 })();
