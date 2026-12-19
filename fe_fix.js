@@ -1,4 +1,4 @@
-/* fe_fix v10 — СТРАЖ ВЕРСИИ (5.0.18).
+/* fe_fix v11 — СТРАЖ ВЕРСИИ (5.0.19).
    1) Страж: сверяет версии ВСЕХ 11 файлов (включая fe_nights.js —
       ночные механики f3/f4/f5) со сборкой. Если в папку подмешались
       старые — красная плашка с объяснением, вместо молча мёртвых кнопок.
@@ -6,12 +6,12 @@
       игру; раньше их было три: app/fe_extras/fe_fix).
    3) Двойная привязка кнопок удалена ещё в v9 — клик ведёт один
       обработчик в app.js. */
-window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.fix=10;/*страж версии*/
+window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.fix=11;/*страж версии*/
 (function(){
 'use strict';
 
 /* ---------- СТРАЖ ВЕРСИИ ---------- */
-var VI_EXPECT={css:19,scenes:13,engine:21,factories:16,app:20,extras:'6.13',fix:10,core:2,pilots:2,nights:1};
+var VI_EXPECT={css:19,scenes:13,engine:21,factories:16,app:20,extras:'7.0',fix:11,core:2,pilots:2,nights:1};
 try{
   var H=window.VI_HAVE||{},bad=[];
   var ln=document.querySelector('link[href*="style.css"]');
@@ -23,7 +23,7 @@ try{
   if(String(H.engine)!==String(VI_EXPECT.engine))bad.push('engine.js — старый или отсутствует');
   if(String(H.factories)!==String(VI_EXPECT.factories))bad.push('factories.js — старый или отсутствует');
   if(String(H.pilots)!==String(VI_EXPECT.pilots))bad.push('fe_pilots.js — старый или отсутствует');
-  if(String(H.nights)!==String(VI_EXPECT.nights))bad.push('fe_nights.js — старый или отсутствует (ночные механики 5.0.18)');
+  if(String(H.nights)!==String(VI_EXPECT.nights))bad.push('fe_nights.js — старый или отсутствует (ночные механики f3/f4/f5)');
   if(String(H.app)!==String(VI_EXPECT.app))bad.push('app.js — старый или отсутствует');
   if(String(H.extras)!==String(VI_EXPECT.extras))bad.push('fe_extras.js — старый или отсутствует');
   if(String(H.fix)!==String(VI_EXPECT.fix))bad.push('fe_fix.js — старый или отсутствует');
@@ -33,7 +33,7 @@ try{
     gb.innerHTML='<b style="font-size:16px">ФАЙЛЫ ПЕРЕМЕШАНЫ СО СТАРОЙ ВЕРСИЕЙ</b><br>'+
       bad.join('<br>')+
       '<br><br><b>Как починить:</b> закрой игру. Удали ВСЕ папки vi-5.0.x полностью. '+
-      'Сделай новую пустую папку и распакуй vi-5.0.18 только в неё '+
+      'Сделай новую пустую папку и распакуй vi-5.0.19 только в неё '+
       '(или просто запусти ОБНОВИТЬ.bat — он всё удалит и запустит сам).';
     (document.body||document.documentElement).appendChild(gb);
     if(window.console)console.error('СТРАЖ: подмешаны старые файлы →',bad.join('; '));
@@ -43,5 +43,5 @@ try{
 /* кнопка звуков после загрузки — привести надпись к состоянию */
 try{if(window.FEcore)FEcore.paintSfx()}catch(e){}
 
-if(window.console)console.info('fe_fix v10 загружен · страж версии 5.0.18 активен (11 файлов)');
+if(window.console)console.info('fe_fix v11 загружен · страж версии 5.0.19 активен (код + manifest.json)');
 })();

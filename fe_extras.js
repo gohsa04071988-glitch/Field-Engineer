@@ -1,4 +1,4 @@
-/* ВЫЕЗДНОЙ ИНЖЕНЕР — fe_extras v6.13 · надстройка над каркасом 5.0.17
+/* ВЫЕЗДНОЙ ИНЖЕНЕР — fe_extras v7.0 · надстройка над каркасом 5.0.19
    Что делает:
    1) Кнопки в шапке: «? ИНСТРУКЦИЯ ИГРЫ» (лицевая), СУМКА (в цеху,
       в меню заводов и на карте смен), «✕ СМЕНА ЗАКОНЧЕНА» (только ночью),
@@ -14,14 +14,18 @@
    5) Сюжетные реплики мастера — только ночью и только на сменах 1/7/14/21.
    6) Ночь не сохраняется и не пишется в адрес: перезагрузка = утро.
    7) Ошибки не глушатся: плашка на экране + строка в консоли.
-   8) ТЕЛЕФОН: на телефоне игра просится в полный экран и в горизонталь;
-      если телефон стоит вертикально — вежливая заставка «Поверни телефон».
+   8) ТЕЛЕФОН (усилено в 5.0.19): при загрузке игра САМА просит полный
+      экран и горизонталь. Браузеры разрешают полный экран только после
+      касания — тогда первое же касание разворачивает игру, снизу один
+      раз всплывает подсказка. Вертикально — заставка «Поверни телефон».
+      Со значка на рабочем столе (manifest.json) игра открывается сразу
+      на весь экран и в горизонталь — вообще без касаний.
    9) МУЗЫКА: своя мелодия на лицевой, у каждого завода своя, ночью — своя.
       Играется прямо из кода (WebAudio), без файлов и интернета; кнопка ♪ — вкл/выкл.
   10) 5.0.17: прибор Хроноса переименован («Шестерённый захват» — раньше
       совпадал с наградой Сладкого «Магнитный захват»); обработчик ошибок
       перенесён в fe_core.js (был третий дубль). */
-window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.extras='6.13';/*страж версии*/
+window.VI_HAVE=window.VI_HAVE||{};VI_HAVE.extras='7.0';/*страж версии*/
 (function(){
 'use strict';
 
@@ -33,7 +37,7 @@ var TOOLS={
  f4:{name:'Тепловизор',parts:['Матрица','Объектив','Рукоятка']},
  f5:{name:'Мастер-ключ цеха',parts:['Заготовка','Нарез','Накладка']}
 };
-var MARK='v6.13-ok';
+var MARK='v7.0-mob';
 if(window.FE_EXTRAS===MARK){if(window.console)console.warn('fe_extras подключен дважды — проверьте index.html');return}
 window.FE_EXTRAS=MARK;
 
@@ -120,6 +124,13 @@ var css=document.createElement('style');css.textContent=
 '@keyframes rotSpin{0%,18%{transform:rotate(0deg)}62%,100%{transform:rotate(-90deg)}}'+
 '.rotateOver .rotTitle{font-size:17px;font-weight:800;letter-spacing:2px;color:#ffb43c;margin-top:14px}'+
 '.rotateOver .rotSub{font-size:13px;line-height:1.55;color:#9fb4d4;margin-top:8px}'+
+/* ТЕЛЕФОН 5.0.19: убрать подтягивание страницы пальцем и случайные выделения текста */
+'html,body{overscroll-behavior:none}'+
+'body.phone{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}'+
+/* подсказка «коснись экрана» — если браузер не дал полный экран сам */
+'.fsHint{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99980;background:rgba(11,22,38,.92);color:#cfe4ff;border:1.5px solid #3c5c96;border-radius:999px;padding:10px 18px;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:1px;white-space:nowrap;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.4)}'+
+'.fsHint.on{display:block}'+
+'.fsHint b{color:#ffb43c}'+
 /* ИНСТРУКЦИЯ ИГРЫ */
 '.feHelp{width:640px;max-width:96%}'+
 '.feHelp .feHsec{margin-top:14px;text-align:left}'+
@@ -441,14 +452,27 @@ function buildRotate(){
  '</div>';
  document.body.appendChild(rot);
 }
-/* ---------- весь экран + блокировка горизонтали (где браузер умеет) ---------- */
-var fsTries=0;
+/* ---------- весь экран + блокировка горизонтали (где браузер умеет) ----------
+   5.0.19: попытка «на весь экран» делается СРАЗУ ПРИ ЗАГРУЗКЕ (браузер
+   разрешает это со значка рабочего стола и в WebView). Обычный браузер по
+   своим правилам даёт полный экран только после касания — тогда первое же
+   касание разворачивает игру, а снизу один раз всплывает подсказка. */
 function lockLandscape(){
  try{
-  if(screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')&&screen.orientation.lock('landscape').catch){
-   screen.orientation.lock('landscape').catch(function(){})
+  if(screen.orientation&&screen.orientation.lock){
+   /* 5.0.19: ОДИН вызов lock с перехватом отказа (раньше lock звался трижды —
+      лишние попытки «отменяли» друг друга и срывали блокировку горизонтали) */
+   var p=screen.orientation.lock('landscape');
+   if(p&&p.then)p.catch(function(){})
   }
  }catch(e){}
+}
+function inStandalone(){
+ try{
+  if(window.navigator&&navigator.standalone===true)return true;
+  if(window.matchMedia&&(matchMedia('(display-mode:fullscreen)').matches||matchMedia('(display-mode:standalone)').matches))return true;
+ }catch(e){}
+ return false;
 }
 function goFullscreen(){
  var el=document.documentElement;
@@ -456,16 +480,37 @@ function goFullscreen(){
  if(!rq)return;
  try{
   var p=rq.call(el,{navigationUI:'hide'});
-  if(p&&p.then)p.then(function(){lockLandscape()}).catch(function(){});
+  if(p&&p.then)p.then(function(){lockLandscape();hideFsHint()}).catch(function(){});
  }catch(e){}
 }
 function tryFS(){
- if(!document.body.classList.contains('phone'))return;
+ if(!document.body||!document.body.classList.contains('phone'))return;
  var fe=document.fullscreenElement||document.webkitFullscreenElement;
  if(fe)return;
- if(fsTries>=5)return;
- fsTries++;
  goFullscreen();
+}
+/* подсказка «коснись экрана»: один раз, только на телефоне в горизонтали */
+var hintEl=null,hintShown=false;
+function hideFsHint(){
+ if(hintEl)hintEl.classList.remove('on');
+}
+function showFsHint(){
+ if(hintShown||inStandalone())return;
+ hintShown=true;
+ hintEl=document.createElement('div');
+ hintEl.className='fsHint';
+ hintEl.innerHTML='<b>КОСНИСЬ ЭКРАНА</b> — ИГРА РАЗВЕРНЁТСЯ НА ВЕСЬ ЭКРАН';
+ document.body.appendChild(hintEl);
+ setTimeout(function(){try{hintEl.classList.add('on')}catch(e){}},40);
+ setTimeout(hideFsHint,6500);
+}
+function phoneNeedsFs(){
+ if(!document.body||!document.body.classList.contains('phone'))return false;
+ if(document.body.classList.contains('portrait'))return false;
+ var fe=document.fullscreenElement||document.webkitFullscreenElement;
+ if(fe)return false;
+ if(inStandalone())return false;
+ return true;
 }
 /* ---------- МУЗЫКА: свои мелодии на лицевой, у 5 заводов и в ночи.
    Играется прямо из кода через WebAudio — ни одного файла и запросов в сеть.
@@ -590,7 +635,7 @@ try{
      var x=document.exitFullscreen||document.webkitExitFullscreen;
      if(x)x.call(document);
     }else{
-     fsTries=0;goFullscreen();
+     goFullscreen();
     }
    }catch(e){}
   });
@@ -601,13 +646,34 @@ addHdrBtns();
 buildRotate();
 refreshOrient();
 window.addEventListener('resize',refreshOrient);
-window.addEventListener('orientationchange',function(){setTimeout(refreshOrient,150)});
+window.addEventListener('orientationchange',function(){setTimeout(function(){refreshOrient();try{if(phoneNeedsFs())showFsHint()}catch(e){}},150)});
+/* 5.0.19: СРАЗУ при загрузке просим весь экран (там, где браузер разрешает) */
+try{
+ if(phoneNeedsFs())goFullscreen();
+}catch(e){}
+/* если браузер не дал полный экран без касания — один раз подсказываем снизу */
+setTimeout(function(){try{if(phoneNeedsFs())showFsHint()}catch(e){}},900);
+/* вошли/вышли из полного экрана — перечитать ориентацию и убрать подсказку */
+document.addEventListener('fullscreenchange',function(){
+ try{
+  var fe=document.fullscreenElement||document.webkitFullscreenElement;
+  if(fe){hideFsHint();lockLandscape()}
+  refreshOrient();
+ }catch(e){}
+});
+document.addEventListener('webkitfullscreenchange',function(){
+ try{
+  var fe=document.fullscreenElement||document.webkitFullscreenElement;
+  if(fe){hideFsHint();lockLandscape()}
+  refreshOrient();
+ }catch(e){}
+});
 /* музыка следует за экраном: подписки на хуки renderAll/night (5.0.17) */
 if(window.FEcore){
  FEcore.on('renderAll',function(){try{updateMusic()}catch(e){}});
  FEcore.on('night',function(){try{updateMusic()}catch(e){}});
 }
-if(window.console)console.info('fe_extras '+MARK+' загружен · музыка и телефон активны');
+if(window.console)console.info('fe_extras '+MARK+' загружен · музыка и телефон активны (5.0.19: весь экран сразу)');
 /* диагностика для проверок: окно.FEmusic — тема, вкл/выкл, состояние звука */
 try{
  window.FEmusic={
